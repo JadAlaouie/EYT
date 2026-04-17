@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --eyt-orange: #C14F2F;
+    --eyt-cream: #F6E7D8;
+    --eyt-black: #111111;
+    --eyt-cream-dark: #E9CDB5;
+    --eyt-gray: #6E6A63;
+    --eyt-green: #2D4A3E;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    scroll-behavior: auto;
+  }
+  
+  body {
+    @apply bg-[#C14F2F] text-[#F6E7D8] antialiased;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
+  }
+  
+  .font-mono-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  
+  .eyt-orange-bg {
+    background-color: var(--eyt-orange);
+  }
+  
+  .eyt-cream-bg {
+    background-color: var(--eyt-cream);
+  }
+  
+  .eyt-black-bg {
+    background-color: var(--eyt-black);
+  }
+  
+  .eyt-green-bg {
+    background-color: var(--eyt-green);
+  }
+  
+  .grain-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+  
+  .btn-primary {
+    @apply px-8 py-4 bg-[#111111] text-[#F6E7D8] font-semibold rounded-sm transition-all duration-300 tracking-wide;
+  }
+  
+  .btn-primary:hover {
+    @apply bg-[#2D4A3E] scale-105;
+  }
+  
+  .btn-outline {
+    @apply px-8 py-4 border-2 border-[#111111] text-[#111111] font-semibold rounded-sm transition-all duration-300 tracking-wide;
+  }
+  
+  .btn-outline:hover {
+    @apply bg-[#111111] text-[#F6E7D8];
+  }
+  
+  .btn-cream {
+    @apply px-8 py-4 bg-[#F6E7D8] text-[#C14F2F] font-semibold rounded-sm transition-all duration-300 tracking-wide;
+  }
+  
+  .btn-cream:hover {
+    @apply bg-white scale-105;
+  }
+  
+  .btn-outline-cream {
+    @apply px-8 py-4 border-2 border-[#F6E7D8] text-[#F6E7D8] font-semibold rounded-sm transition-all duration-300 tracking-wide;
+  }
+  
+  .btn-outline-cream:hover {
+    @apply bg-[#F6E7D8] text-[#C14F2F];
+  }
+  
+  .section-pinned {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
+  .text-shadow-dark {
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  }
+  
+  .pattern-diagonal {
+    background-image: url('/banner.png');
+    background-size: 400px;
+    background-repeat: repeat;
+  }
+  
+  .pattern-icons {
+    background-image: url('/eyt1.jpg');
+    background-size: 600px;
+    background-repeat: repeat;
+  }
+  
+  .clip-slant {
+    clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);
+  }
+  
+  .clip-slant-reverse {
+    clip-path: polygon(5% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
