@@ -4,7 +4,7 @@
 @font-face {
   font-family: 'Disco Rendezvous';
   src:
-    url('/fonts/DiscoRendezvousRegular.otf') format('opentype'),
+    url('./assets/fonts/DiscoRendezvousRegular.otf') format('opentype'),
     local('Disco RendezVous'),
     local('Disco Rendezvous'),
     local('DiscoRendezVous'),

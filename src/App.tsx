@@ -1,33 +1,69 @@
 ﻿import { useEffect, useState } from 'react'
 import './App.css'
 
-const locationPath = '/location'
-const storyPath = '/story'
+const locationSegment = 'location'
+const storySegment = 'story'
 const mapsPageUrl =
   'https://google.com/maps/place/EYT+burger/@33.8644047,35.4891363,6546m/data=!3m1!1e3!4m6!3m5!1s0x151f171389e60ec1:0x4d22ef939a4e38cd!8m2!3d33.8525489!4d35.5461146!16s%2Fg%2F11yjg1f48q?entry=ttu&g_ep=EgoyMDI2MDIxMS4wIKXMDSoASAFQAw%3D%3D'
 const mapsEmbedUrl = 'https://www.google.com/maps?q=33.8525489,35.5461146(EYT%20Burger)&z=15&output=embed'
 const orderWhatsAppUrl = 'https://wa.me/96176358448?text=hi'
+
+type RouteKey = 'home' | 'location' | 'story'
+
+const trimTrailingSlashes = (pathname: string) => pathname.replace(/\/+$/, '')
+const splitPathname = (pathname: string) => trimTrailingSlashes(pathname).split('/').filter(Boolean)
+
+const resolveRoute = (pathname: string): RouteKey => {
+  const lastSegment = splitPathname(pathname).at(-1)?.toLowerCase()
+
+  if (lastSegment === locationSegment) {
+    return 'location'
+  }
+
+  if (lastSegment === storySegment) {
+    return 'story'
+  }
+
+  return 'home'
+}
+
+const resolveBasePath = (pathname: string, route: RouteKey) => {
+  const segments = splitPathname(pathname)
+  const baseSegments = route === 'home' ? segments : segments.slice(0, -1)
+  return baseSegments.length > 0 ? `/${baseSegments.join('/')}` : ''
+}
+
+const buildPath = (basePath: string, leaf?: string) => {
+  const normalizedBasePath = basePath.replace(/\/+$/, '')
+
+  if (!leaf) {
+    return normalizedBasePath ? `${normalizedBasePath}/` : '/'
+  }
+
+  const normalizedLeaf = leaf.replace(/^\/+/, '')
+  return normalizedBasePath ? `${normalizedBasePath}/${normalizedLeaf}` : `/${normalizedLeaf}`
+}
 
 const storyValues = [
   {
     label: 'Ingredient Standard',
     title: 'Premium Meat, Honest Ingredients',
     copy: 'Everything starts with quality meat, careful sourcing, and preparation that respects the product.',
-    image: '/brand/lettucebelean.jpg',
+    image: 'brand/lettucebelean.jpg',
     alt: 'EYT premium burger close-up',
   },
   {
     label: 'Menu Discipline',
     title: 'Fewer Items, Better Execution',
     copy: 'The menu stays focused so every burger, sandwich, and side earns its place through consistency.',
-    image: '/brand/eyt12.png',
+    image: 'brand/eyt12.png',
     alt: 'EYT signature burger',
   },
   {
     label: 'Dining Experience',
     title: 'Relaxed, Modern, Welcoming',
     copy: 'EYT was designed to feel elevated without losing the ease and comfort of a neighborhood favorite.',
-    image: '/brand/int1.jpeg',
+    image: 'brand/int1.jpeg',
     alt: 'EYT dining room',
   },
 ]
@@ -227,18 +263,18 @@ const menuItemDescriptions: Record<string, string> = {
 const shakesAndSmoothiesItems =
   menuCategories.find(category => category.title === 'Shakes & Smoothies')?.items ?? []
 
-function LocationPage() {
+function LocationPage({ homeHref, asset }: { homeHref: string; asset: (relativePath: string) => string }) {
   return (
     <main className="location-page">
-      <a href="/" className="back-home-btn">
+      <a href={homeHref} className="back-home-btn">
         Back Home
       </a>
 
       <section className="location-layout">
         <div className="location-banner-wrap">
-          <img src="/brand/int1.jpeg" alt="EYT Burger interior" className="location-banner" />
+          <img src={asset('brand/int1.jpeg')} alt="EYT Burger interior" className="location-banner" />
           <div className="location-banner-overlay" />
-          <img src="/brand/logo-amber.png" alt="EYT logo" className="location-brand-logo" />
+          <img src={asset('brand/logo-amber.png')} alt="EYT logo" className="location-brand-logo" />
         </div>
 
         <div className="location-map-wrap">
@@ -258,12 +294,22 @@ function LocationPage() {
   )
 }
 
-function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFooter?: boolean }) {
+function StoryContent({
+  showTopbar,
+  showFooter,
+  homeHref,
+  asset,
+}: {
+  showTopbar?: boolean
+  showFooter?: boolean
+  homeHref: string
+  asset: (relativePath: string) => string
+}) {
   return (
     <div className="story-shell">
       {showTopbar ? (
         <header className="story-topbar">
-          <a href="/" className="story-link">
+          <a href={homeHref} className="story-link">
             Back Home
           </a>
           <a href={orderWhatsAppUrl} className="story-link story-link-solid">
@@ -275,7 +321,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
       <section className="story-hero">
         <div className="story-hero-copy">
           <div className="story-brand-chip">
-            <img src="/brand/logo-amber.png" alt="EYT logo" />
+            <img src={asset('brand/logo-amber.png')} alt="EYT logo" />
             <p className="story-label">Our Story</p>
           </div>
           <h1 className="story-title">Built By Meat Lovers. Crafted With Purpose.</h1>
@@ -291,7 +337,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
                 <h2 className="story-subheading">{value.title}</h2>
                 <p className="story-copy story-copy-compact">{value.copy}</p>
                 <figure className="story-card-image-wrap story-card-image-wrap--value">
-                  <img src={value.image} alt={value.alt} className="story-card-image" />
+                  <img src={asset(value.image)} alt={value.alt} className="story-card-image" />
                 </figure>
               </article>
             ))}
@@ -300,7 +346,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
 
         <div className="story-hero-side">
           <figure className="story-philosophy-media story-hero-media">
-            <img src="/brand/int1.jpeg" alt="EYT Burger dining area" className="story-philosophy-image" />
+            <img src={asset('brand/int1.jpeg')} alt="EYT Burger dining area" className="story-philosophy-image" />
           </figure>
 
           <article className="story-aside-note">
@@ -331,7 +377,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
             Together, they tested and refined each item until only the strongest creations remained.
           </p>
           <figure className="story-card-image-wrap">
-            <img src="/brand/partybox.jpg" alt="EYT menu concept table spread" className="story-card-image" />
+            <img src={asset('brand/partybox.jpg')} alt="EYT menu concept table spread" className="story-card-image" />
           </figure>
         </article>
 
@@ -344,7 +390,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
             building the perfect burger.
           </p>
           <figure className="story-card-image-wrap">
-            <img src="/brand/8bites.png" alt="EYT brand detail" className="story-card-image" />
+            <img src={asset('brand/8bites.png')} alt="EYT brand detail" className="story-card-image" />
           </figure>
         </article>
 
@@ -357,7 +403,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
             hands-on and quality-driven.
           </p>
           <figure className="story-card-image-wrap">
-            <img src="/brand/loadedparty.jpg" alt="EYT signature dishes" className="story-card-image" />
+            <img src={asset('brand/loadedparty.jpg')} alt="EYT signature dishes" className="story-card-image" />
           </figure>
         </article>
 
@@ -369,7 +415,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
             in-store atmosphere.
           </p>
           <figure className="story-card-image-wrap">
-            <img src="/brand/eyt12.png" alt="EYT Burger signature burger" className="story-card-image" />
+            <img src={asset('brand/eyt12.png')} alt="EYT Burger signature burger" className="story-card-image" />
           </figure>
         </article>
       </section>
@@ -391,7 +437,7 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
             ))}
           </ul>
           <figure className="story-card-image-wrap story-card-image-wrap--panel">
-            <img src="/brand/lettucebelean.jpg" alt="EYT burger preparation" className="story-card-image" />
+            <img src={asset('brand/lettucebelean.jpg')} alt="EYT burger preparation" className="story-card-image" />
           </figure>
         </article>
 
@@ -412,14 +458,14 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
             of flavor.
           </p>
           <figure className="story-card-image-wrap story-card-image-wrap--panel">
-            <img src="/brand/partybox.jpg" alt="EYT signature menu box" className="story-card-image" />
+            <img src={asset('brand/partybox.jpg')} alt="EYT signature menu box" className="story-card-image" />
           </figure>
         </article>
       </section>
 
       <section className="story-wide">
         <figure className="story-wide-media">
-          <img src="/brand/8bites.png" alt="EYT Burger interior detail" className="story-image" />
+          <img src={asset('brand/8bites.png')} alt="EYT Burger interior detail" className="story-image" />
         </figure>
         <article className="story-wide-copy">
           <p className="story-label">Brand Direction</p>
@@ -441,30 +487,34 @@ function StoryContent({ showTopbar, showFooter }: { showTopbar?: boolean; showFo
   )
 }
 
-function StoryPage() {
+function StoryPage({ homeHref, asset }: { homeHref: string; asset: (relativePath: string) => string }) {
   return (
     <main className="story-page">
-      <StoryContent showTopbar showFooter />
+      <StoryContent showTopbar showFooter homeHref={homeHref} asset={asset} />
     </main>
   )
 }
 
 function App() {
-  const path = window.location.pathname.toLowerCase()
+  const pathname = window.location.pathname
+  const route = resolveRoute(pathname)
+  const basePath = resolveBasePath(pathname, route)
+  const homeHref = buildPath(basePath)
+  const asset = (relativePath: string) => buildPath(basePath, relativePath)
   const [heroHover, setHeroHover] = useState<'left' | 'right' | null>(null)
 
   useEffect(() => {
-    if (path === storyPath) {
+    if (route === 'story') {
       document.title = 'EYT Burger | Story'
-    } else if (path === locationPath) {
+    } else if (route === 'location') {
       document.title = 'EYT Burger | Location'
     } else {
       document.title = 'EYT Burger'
     }
-  }, [path])
+  }, [route])
 
   useEffect(() => {
-    if (path === locationPath) {
+    if (route === 'location') {
       return
     }
 
@@ -516,18 +566,18 @@ function App() {
       sectionObserver.disconnect()
       storyObserver.disconnect()
     }
-  }, [path])
+  }, [route])
 
   const scrollToHomeSection = (selector: string) => {
     document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  if (path === locationPath) {
-    return <LocationPage />
+  if (route === 'location') {
+    return <LocationPage homeHref={homeHref} asset={asset} />
   }
 
-  if (path === storyPath) {
-    return <StoryPage />
+  if (route === 'story') {
+    return <StoryPage homeHref={homeHref} asset={asset} />
   }
 
   return (
@@ -632,13 +682,13 @@ function App() {
       </section>
       <section id="home-story" className="home-scroll-section home-story-section">
         <div className="home-story-embed story-page">
-          <StoryContent />
+          <StoryContent homeHref={homeHref} asset={asset} />
         </div>
       </section>
 
       <section id="home-menu" className="home-scroll-section home-menu-section">
         <div className="home-menu-header">
-          <img src="/brand/logo-amber.png" alt="EYT logo" className="menu-logo-inline" />
+          <img src={asset('brand/logo-amber.png')} alt="EYT logo" className="menu-logo-inline" />
           <p className="home-section-kicker">Burgers</p>
           <h2 className="home-section-title disco-rendezvous-text">Real menu. Real flavor.</h2>
           <p className="home-section-copy">
@@ -709,27 +759,27 @@ function App() {
                 </ul>
                 {category.title === 'Sandwiches' ? (
                   <figure className="menu-category-image-wrap">
-                    <img src="/brand/avo.jpg" alt="EYT sandwich selection" className="menu-category-image" loading="lazy" />
+                    <img src={asset('brand/avo.jpg')} alt="EYT sandwich selection" className="menu-category-image" loading="lazy" />
                   </figure>
                 ) : category.title === 'Chicken Burgers' ? (
                   <figure className="menu-category-image-wrap">
-                    <img src="/brand/chikenburger.jpg" alt="EYT chicken burger selection" className="menu-category-image" loading="lazy" />
+                    <img src={asset('brand/chikenburger.jpg')} alt="EYT chicken burger selection" className="menu-category-image" loading="lazy" />
                   </figure>
                 ) : category.title === 'Frankfurters' ? (
                   <figure className="menu-category-image-wrap">
-                    <img src="/brand/hofog.jpg" alt="EYT hotdog selection" className="menu-category-image" loading="lazy" />
+                    <img src={asset('brand/hofog.jpg')} alt="EYT hotdog selection" className="menu-category-image" loading="lazy" />
                   </figure>
                 ) : category.title === 'Beef Burgers' ? (
                   <figure className="menu-category-image-wrap">
-                    <img src="/brand/lettucebelean.jpg" alt="EYT beef burger selection" className="menu-category-image" loading="lazy" />
+                    <img src={asset('brand/lettucebelean.jpg')} alt="EYT beef burger selection" className="menu-category-image" loading="lazy" />
                   </figure>
                 ) : category.title === 'Must Try' ? (
                   <figure className="menu-category-image-wrap">
-                    <img src="/brand/partybox.jpg" alt="EYT must try menu selection" className="menu-category-image" loading="lazy" />
+                    <img src={asset('brand/partybox.jpg')} alt="EYT must try menu selection" className="menu-category-image" loading="lazy" />
                   </figure>
                 ) : category.title === 'Appetizers' ? (
                   <figure className="menu-category-image-wrap">
-                    <img src="/brand/loadedparty.jpg" alt="EYT appetizers selection" className="menu-category-image" loading="lazy" />
+                    <img src={asset('brand/loadedparty.jpg')} alt="EYT appetizers selection" className="menu-category-image" loading="lazy" />
                   </figure>
                 ) : null}
               </article>
@@ -740,7 +790,7 @@ function App() {
                 <div key={`${category.title}-stack`} className={`${stackClass} menu-category-stack--desserts`}>
                   {categoryCard}
                   <figure className="menu-category-image-wrap menu-category-image-wrap--below menu-category-image-wrap--desserts">
-                    <img src="/brand/pattern1.png" alt="EYT desserts pattern" className="menu-category-image" loading="lazy" />
+                    <img src={asset('brand/pattern1.png')} alt="EYT desserts pattern" className="menu-category-image" loading="lazy" />
                   </figure>
                 </div>
               )
@@ -753,7 +803,7 @@ function App() {
 
       <section id="home-location" className="home-scroll-section home-location-section">
         <div className="home-section-card">
-          <img src="/brand/logo-amber.png" alt="EYT logo" className="section-logo" />
+          <img src={asset('brand/logo-amber.png')} alt="EYT logo" className="section-logo" />
           <p className="home-section-kicker">Our Location</p>
           <h2 className="home-section-title disco-rendezvous-text">See you at EYT</h2>
           <p className="home-section-copy">
@@ -782,7 +832,7 @@ function App() {
 
       <section id="home-order" className="home-scroll-section home-order-section">
         <div className="home-section-card home-order-card">
-          <img src="/brand/logo-amber.png" alt="EYT logo" className="section-logo" />
+          <img src={asset('brand/logo-amber.png')} alt="EYT logo" className="section-logo" />
           <p className="home-section-kicker">Order</p>
           <h2 className="home-section-title disco-rendezvous-text">Fresh, Fast, And Built Your Way.</h2>
           <p className="home-section-copy">
@@ -802,7 +852,7 @@ function App() {
       </section>
 
       <footer className="story-footer home-footer">
-        <img src="/brand/logo-amber.png" alt="EYT logo" className="footer-logo" />
+        <img src={asset('brand/logo-amber.png')} alt="EYT logo" className="footer-logo" />
         <span>© 2026 EYT Burger. All rights reserved.</span>
       </footer>
     </main>
