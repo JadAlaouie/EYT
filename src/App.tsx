@@ -63,7 +63,7 @@ const storyValues = [
     label: 'Dining Experience',
     title: 'Relaxed, Modern, Welcoming',
     copy: 'EYT was designed to feel elevated without losing the ease and comfort of a neighborhood favorite.',
-    image: 'brand/int1.jpeg',
+    image: 'brand/caricature3.png',
     alt: 'EYT dining room',
   },
 ]
@@ -346,7 +346,7 @@ function StoryContent({
 
         <div className="story-hero-side">
           <figure className="story-philosophy-media story-hero-media">
-            <img src={asset('brand/int1.jpeg')} alt="EYT Burger dining area" className="story-philosophy-image" />
+            <img src={asset('brand/caricature1.png')} alt="EYT Burger dining area" className="story-philosophy-image" />
           </figure>
 
           <article className="story-aside-note">
@@ -377,7 +377,7 @@ function StoryContent({
             Together, they tested and refined each item until only the strongest creations remained.
           </p>
           <figure className="story-card-image-wrap">
-            <img src={asset('brand/partybox.jpg')} alt="EYT menu concept table spread" className="story-card-image" />
+            <img src={asset('brand/caricature2.png')} alt="EYT menu concept table spread" className="story-card-image" />
           </figure>
         </article>
 
@@ -390,7 +390,7 @@ function StoryContent({
             building the perfect burger.
           </p>
           <figure className="story-card-image-wrap">
-            <img src={asset('brand/8bites.png')} alt="EYT brand detail" className="story-card-image" />
+            <img src={asset('brand/why_eyt.png')} alt="EYT brand detail" className="story-card-image" />
           </figure>
         </article>
 
@@ -403,7 +403,7 @@ function StoryContent({
             hands-on and quality-driven.
           </p>
           <figure className="story-card-image-wrap">
-            <img src={asset('brand/loadedparty.jpg')} alt="EYT signature dishes" className="story-card-image" />
+            <img src={asset('brand/caricature5.png')} alt="EYT signature dishes" className="story-card-image" />
           </figure>
         </article>
 
@@ -437,7 +437,7 @@ function StoryContent({
             ))}
           </ul>
           <figure className="story-card-image-wrap story-card-image-wrap--panel">
-            <img src={asset('brand/lettucebelean.jpg')} alt="EYT burger preparation" className="story-card-image" />
+            <img src={asset('brand/caricature4.png')} alt="EYT burger preparation" className="story-card-image" />
           </figure>
         </article>
 
@@ -465,7 +465,7 @@ function StoryContent({
 
       <section className="story-wide">
         <figure className="story-wide-media">
-          <img src={asset('brand/8bites.png')} alt="EYT Burger interior detail" className="story-image" />
+          <img src={asset('brand/caricature6.png')} alt="EYT Burger interior detail" className="story-image" />
         </figure>
         <article className="story-wide-copy">
           <p className="story-label">Brand Direction</p>
